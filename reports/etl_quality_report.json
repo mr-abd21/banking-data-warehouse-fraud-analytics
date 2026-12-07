@@ -1,0 +1,15 @@
+{
+  "raw_rows": 84334,
+  "duplicates_removed": 419,
+  "rejected_rows": 583,
+  "rejected_by_reason": {
+    "missing_amount": 251,
+    "non_positive_amount": 167,
+    "unknown_account": 83,
+    "invalid_timestamp": 82
+  },
+  "clean_rows": 83332,
+  "customers_missing_city_filled": 12,
+  "fact_rows_loaded": 83332,
+  "fraud_rate_in_fact": 0.01711
+}

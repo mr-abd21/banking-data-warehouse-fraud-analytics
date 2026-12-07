@@ -1,0 +1,83 @@
+// =====================================================================
+// DAX measures for the Banking Fraud Analytics dashboard.
+// Create them in Power BI Desktop: Modeling > New measure, one at a time.
+// Table names match the CSV files in powerbi/data (FactTransactions.csv etc.).
+// These measures have not been validated inside Power BI Desktop (see POWERBI_SETUP.md).
+// =====================================================================
+
+// ---------- 1. Overall transaction summary ----------
+Total Transactions = COUNTROWS ( FactTransactions )
+
+Total Amount = SUM ( FactTransactions[transaction_amount] )
+
+Average Amount = AVERAGE ( FactTransactions[transaction_amount] )
+
+Active Customers = DISTINCTCOUNT ( FactTransactions[customer_key] )
+
+Completed Rate % =
+DIVIDE (
+    CALCULATE ( [Total Transactions], FactTransactions[transaction_status] = "COMPLETED" ),
+    [Total Transactions]
+) * 100
+
+// ---------- 2. Transaction trends ----------
+Amount Previous Month =
+CALCULATE ( [Total Amount], DATEADD ( DimTime[Date], -1, MONTH ) )
+
+Amount MoM Change % =
+DIVIDE ( [Total Amount] - [Amount Previous Month], [Amount Previous Month] ) * 100
+
+Amount YTD = TOTALYTD ( [Total Amount], DimTime[Date] )
+
+// ---------- 3. Fraud and suspicious activity ----------
+Fraud Transactions = CALCULATE ( [Total Transactions], FactTransactions[is_fraud] = 1 )
+
+Fraud Rate % = DIVIDE ( [Fraud Transactions], [Total Transactions] ) * 100
+
+Fraud Amount = CALCULATE ( [Total Amount], FactTransactions[is_fraud] = 1 )
+
+Flagged Anomalies =
+CALCULATE (
+    COUNTROWS ( TransactionScore ),
+    TransactionScore[is_statistical_outlier] = 1 || TransactionScore[is_isolation_outlier] = 1
+)
+
+Model Alerts (Q4) =
+CALCULATE ( COUNTROWS ( TransactionScore ), TransactionScore[fraud_probability] >= 0.5 )
+
+Night-time Share % =
+DIVIDE (
+    CALCULATE ( [Total Transactions], FactTransactions[transaction_hour] <= 4 ),
+    [Total Transactions]
+) * 100
+
+// ---------- 4. Branch-level heatmap ----------
+// Use [Fraud Rate %] in a matrix: rows DimBranch[branch_name], columns DimTime[month_name],
+// with conditional formatting > background color.
+Branch Fraud Rank =
+RANKX ( ALL ( DimBranch[branch_name] ), [Fraud Rate %], , DESC, DENSE )
+
+// ---------- 5. Customer segmentation ----------
+Customers in Segment = DISTINCTCOUNT ( CustomerSegment[customer_key] )
+
+Avg Txn per Month = AVERAGE ( CustomerSegment[txn_per_month] )
+
+Segment Volume Share % =
+DIVIDE (
+    SUM ( CustomerSegment[total_volume] ),
+    CALCULATE ( SUM ( CustomerSegment[total_volume] ), ALL ( CustomerSegment ) )
+) * 100
+
+// ---------- 6. Customer risk scores ----------
+Average Risk Score = AVERAGE ( CustomerRiskScore[risk_score] )
+
+High Risk Customers = CALCULATE ( COUNTROWS ( CustomerRiskScore ), CustomerRiskScore[risk_band] = "HIGH" )
+
+High Risk Share % =
+DIVIDE ( [High Risk Customers], COUNTROWS ( CustomerRiskScore ) ) * 100
+
+// ---------- 7. Volume and amount analysis ----------
+Amount per Customer = DIVIDE ( [Total Amount], [Active Customers] )
+
+Large Transactions (>100k) =
+CALCULATE ( [Total Transactions], FactTransactions[transaction_amount] > 100000 )

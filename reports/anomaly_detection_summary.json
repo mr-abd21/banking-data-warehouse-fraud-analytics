@@ -1,0 +1,15 @@
+{
+  "is_statistical_outlier": {
+    "flagged": 346,
+    "flagged_share": 0.0042,
+    "fraud_among_flagged": 0.8035,
+    "share_of_all_fraud_caught": 0.195
+  },
+  "is_isolation_outlier": {
+    "flagged": 1667,
+    "flagged_share": 0.02,
+    "fraud_among_flagged": 0.6377,
+    "share_of_all_fraud_caught": 0.7454
+  },
+  "base_fraud_rate": 0.0171
+}

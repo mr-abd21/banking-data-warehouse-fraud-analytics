@@ -1,0 +1,45 @@
+{
+  "silhouette_by_k": {
+    "3": 0.4006,
+    "4": 0.378,
+    "5": 0.4032
+  },
+  "chosen_k": 5,
+  "segments": [
+    {
+      "segment_name": "Frequent, high-value",
+      "customers": 81,
+      "txn_per_month": 13.71,
+      "avg_amount": 14358.5,
+      "total_volume": 2288371.97
+    },
+    {
+      "segment_name": "Frequent, low-value (mid volume)",
+      "customers": 135,
+      "txn_per_month": 10.76,
+      "avg_amount": 2739.75,
+      "total_volume": 352518.61
+    },
+    {
+      "segment_name": "Frequent, low-value (top volume)",
+      "customers": 128,
+      "txn_per_month": 21.7,
+      "avg_amount": 4781.89,
+      "total_volume": 1199398.04
+    },
+    {
+      "segment_name": "Occasional, high-value",
+      "customers": 158,
+      "txn_per_month": 6.53,
+      "avg_amount": 6743.86,
+      "total_volume": 487041.16
+    },
+    {
+      "segment_name": "Occasional, low-value",
+      "customers": 98,
+      "txn_per_month": 3.57,
+      "avg_amount": 3338.76,
+      "total_volume": 137538.05
+    }
+  ]
+}
