@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -201,7 +202,7 @@ def build_fact(tx: pd.DataFrame, accounts: pd.DataFrame, dim_customer, dim_accou
 
 def transform(raw: dict[str, pd.DataFrame]) -> StarSchema:
     customers, cust_stats = clean_customers(raw["customers"])
-    accounts = raw["accounts"]
+    accounts = raw["accounts"].drop_duplicates(subset="account_id")
     tx, rejects, tx_stats = clean_transactions(raw["transactions"], set(accounts["account_id"]))
     dim_customer = build_dim_customer(customers)
     dim_account = build_dim_account(accounts)
@@ -219,7 +220,7 @@ def transform(raw: dict[str, pd.DataFrame]) -> StarSchema:
 
 def load_warehouse(star: StarSchema, db_path: Path = config.WAREHOUSE_PATH) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn, conn:
         conn.executescript(config.SCHEMA_SQL.read_text(encoding="utf-8"))
         conn.execute("PRAGMA foreign_keys = ON")
         for table, df in [("DimCustomer", star.dim_customer), ("DimAccount", star.dim_account),

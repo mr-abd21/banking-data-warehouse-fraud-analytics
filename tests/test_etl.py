@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 
 import pandas as pd
 
@@ -53,7 +54,7 @@ def test_surrogate_keys_are_unique_and_contiguous(warehouse):
 
 def test_every_fact_row_joins_to_every_dimension(warehouse):
     db, star = warehouse
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn:
         joined = conn.execute("""
             SELECT COUNT(*) FROM FactTransactions f
             JOIN DimCustomer c ON c.customer_key = f.customer_key

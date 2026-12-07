@@ -7,6 +7,7 @@ never leaks into its features.
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +34,7 @@ CATEGORICAL_FEATURES = ["channel", "transaction_type"]
 
 
 def load_transactions(db_path: Path = config.WAREHOUSE_PATH) -> pd.DataFrame:
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         df = pd.read_sql_query(FACT_QUERY, conn)
     df["transaction_datetime"] = pd.to_datetime(df["transaction_datetime"])
     return df.sort_values(["customer_key", "transaction_datetime", "transaction_key"]).reset_index(drop=True)
@@ -46,7 +47,7 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
 
     df["log_amount"] = np.log1p(df["transaction_amount"])
     df["is_night"] = df["transaction_hour"].between(0, 4).astype(int)
-    df["away_from_home"] = (df["branch_city"] != df["home_city"]).astype(int)
+    df["away_from_home"] = ((df["branch_city"] != df["home_city"]) & (df["home_city"] != "Unknown")).astype(int)
 
     # Mean of the customer's previous amounts (excludes the current row).
     prev_mean = grp["transaction_amount"].transform(lambda s: s.shift(1).expanding().mean())

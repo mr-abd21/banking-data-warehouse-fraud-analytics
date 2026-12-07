@@ -54,7 +54,7 @@ the Bank Account Fraud suite) can only be downloaded with a Kaggle account, and 
 have no branch or customer dimensions to model. A seeded generator makes the project
 reproducible with one command and documents exactly how fraud was created.
 
-**What is generated** (seed 42): 600 customers, 770 accounts, 12 branches in 10
+**What is generated** (seed 42): 600 customers, 770 accounts, 12 branches in 9
 Pakistani cities, and 84,334 raw transaction rows for 2023 (about 1.7% labelled fraud).
 
 * Normal behaviour: each customer has an activity level and an income-dependent typical
@@ -124,8 +124,8 @@ Test-period results (21,089 transactions, 353 fraud), threshold 0.5
 
 | Model | Precision | Recall | F1 | ROC-AUC | PR-AUC | TP | FP | FN | TN |
 |---|---|---|---|---|---|---|---|---|---|
-| Logistic Regression | 0.164 | 0.938 | 0.279 | 0.987 | 0.804 | 331 | 1,691 | 22 | 19,045 |
-| Random Forest | 0.955 | 0.785 | 0.862 | 0.987 | 0.856 | 277 | 13 | 76 | 20,723 |
+| Logistic Regression | 0.165 | 0.938 | 0.280 | 0.987 | 0.807 | 331 | 1,679 | 22 | 19,057 |
+| Random Forest | 0.955 | 0.785 | 0.862 | 0.986 | 0.858 | 277 | 13 | 76 | 20,723 |
 
 Interpretation: with balanced class weights the logistic model catches almost all fraud
 but raises many false alarms; the Random Forest is far more precise and misses mostly the
@@ -140,12 +140,12 @@ features can detect, so real-world performance would be much lower.
 ### B. Anomaly detection (unsupervised, labels used only to evaluate)
 
 * **Robust z-score** of log(amount) against each customer's own median and MAD, flag if |z| > 3.5.
-* **Isolation Forest** on the same features, contamination 2%.
+* **Isolation Forest** on all the behavioural model features (numeric and one-hot), contamination 2%.
 
 | Method | Flagged | Share of rows | Fraud among flagged | Share of all fraud caught |
 |---|---|---|---|---|
 | Robust z-score | 346 | 0.4% | 80.4% | 19.5% |
-| Isolation Forest | 1,667 | 2.0% | 63.8% | 74.5% |
+| Isolation Forest | 1,667 | 2.0% | 64.0% | 74.8% |
 
 (Base fraud rate 1.7%.) The z-score only sees amounts, so it is precise but misses fraud
 that is unusual in timing or location; the Isolation Forest sees all features.
@@ -176,7 +176,7 @@ Business use: the "frequent, high-value" group is the most valuable to retain; t
 
 An explainable heuristic for October to December (not a validated model):
 `100 x (0.60 x max fraud probability + 0.25 x min(1, 5 x anomaly rate) + 0.15 x min(1, 5 x declined rate))`,
-banded LOW < 30 <= MEDIUM < 60 <= HIGH. Default run: 441 LOW, 25 MEDIUM, 134 HIGH customers.
+banded LOW < 30 <= MEDIUM < 60 <= HIGH. Default run: 442 LOW, 23 MEDIUM, 135 HIGH customers.
 
 ## Power BI
 
@@ -231,6 +231,8 @@ Result on the reconstruction machine (Windows 11, Python 3.12.4): **13 passed**.
   server database and incremental loads instead of full reloads.
 * No slowly changing dimensions (customer attributes are taken as of the end of 2023).
 * The risk score weights were chosen by hand and are not validated.
+* Anomaly detection is fitted on the whole year (per-customer median/MAD and the
+  Isolation Forest), so the Q4 flags used in the risk score are not strictly time-aware.
 * The Power BI dashboard is specified but not built in this repository.
 
 ## License

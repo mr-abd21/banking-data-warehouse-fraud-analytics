@@ -10,14 +10,14 @@
   "models": {
     "logistic_regression": {
       "threshold": 0.5,
-      "precision": 0.1637,
+      "precision": 0.1647,
       "recall": 0.9377,
-      "f1": 0.2787,
-      "roc_auc": 0.9866,
-      "pr_auc": 0.8039,
+      "f1": 0.2802,
+      "roc_auc": 0.9867,
+      "pr_auc": 0.8067,
       "confusion_matrix": {
-        "tn": 19045,
-        "fp": 1691,
+        "tn": 19057,
+        "fp": 1679,
         "fn": 22,
         "tp": 331
       }
@@ -27,8 +27,8 @@
       "precision": 0.9552,
       "recall": 0.7847,
       "f1": 0.8616,
-      "roc_auc": 0.9866,
-      "pr_auc": 0.8564,
+      "roc_auc": 0.9862,
+      "pr_auc": 0.8576,
       "confusion_matrix": {
         "tn": 20723,
         "fp": 13,

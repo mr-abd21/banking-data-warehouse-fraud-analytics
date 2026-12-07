@@ -6,6 +6,7 @@ dashboard; see powerbi/POWERBI_SETUP.md for that.
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import matplotlib
@@ -112,7 +113,7 @@ def feature_importance_plot(importances: pd.Series, path: Path) -> None:
 
 
 def build_all(db_path: Path = config.WAREHOUSE_PATH, out_dir: Path = config.FIGURES_DIR) -> None:
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         monthly_trend(conn, out_dir)
         fraud_heatmap(conn, out_dir)
         segments(conn, out_dir)

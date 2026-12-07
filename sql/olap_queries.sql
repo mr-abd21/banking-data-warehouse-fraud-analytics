@@ -65,13 +65,21 @@ LEFT JOIN CustomerSegment s ON s.customer_key = r.customer_key
 ORDER BY r.risk_score DESC
 LIMIT 10;
 
--- Q7. Segment profile: size, activity and fraud exposure of each K-Means segment
-SELECT s.segment_name,
-       COUNT(DISTINCT s.customer_key)     AS customers,
-       ROUND(AVG(s.txn_per_month), 2)     AS avg_txn_per_month,
-       ROUND(AVG(s.avg_amount), 2)        AS avg_amount,
-       ROUND(100.0 * AVG(f.is_fraud), 2)  AS fraud_rate_pct
-FROM CustomerSegment s
-JOIN FactTransactions f ON f.customer_key = s.customer_key
-GROUP BY s.segment_name
-ORDER BY customers DESC;
+-- Q7. Segment profile: customer-level averages from CustomerSegment, joined to a
+--     separate transaction-level fraud rate (two aggregates, so no join fan-out)
+SELECT p.segment_name, p.customers, p.avg_txn_per_month, p.avg_amount, fr.fraud_rate_pct
+FROM (
+    SELECT segment_name,
+           COUNT(*)                      AS customers,
+           ROUND(AVG(txn_per_month), 2)  AS avg_txn_per_month,
+           ROUND(AVG(avg_amount), 2)     AS avg_amount
+    FROM CustomerSegment
+    GROUP BY segment_name
+) p
+JOIN (
+    SELECT s.segment_name, ROUND(100.0 * AVG(f.is_fraud), 2) AS fraud_rate_pct
+    FROM CustomerSegment s
+    JOIN FactTransactions f ON f.customer_key = s.customer_key
+    GROUP BY s.segment_name
+) fr ON fr.segment_name = p.segment_name
+ORDER BY p.customers DESC;

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+from contextlib import closing
 import time
 from pathlib import Path
 
@@ -33,7 +34,7 @@ def write_back(db_path: Path, feats: pd.DataFrame, rf_proba: pd.Series, anomalie
     })
     seg = segments_df[["customer_key", "cluster_id", "segment_name", "txn_per_month",
                        "avg_amount", "total_volume"]].round(2)
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn, conn:
         for table, df in [("TransactionScore", scores), ("CustomerSegment", seg), ("CustomerRiskScore", risk_df)]:
             conn.execute(f"DELETE FROM {table}")
             df.to_sql(table, conn, if_exists="append", index=False)
@@ -41,7 +42,7 @@ def write_back(db_path: Path, feats: pd.DataFrame, rf_proba: pd.Series, anomalie
 
 def export_for_powerbi(db_path: Path, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn, conn:
         for table in EXPORT_TABLES:
             pd.read_sql_query(f"SELECT * FROM {table}", conn).to_csv(out_dir / f"{table}.csv", index=False)
 
